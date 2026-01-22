@@ -1,6 +1,7 @@
 import hashlib
 import logging
 import os
+import sys
 from pathlib import Path
 from typing import Optional, Tuple
 from PIL import Image
@@ -18,7 +19,12 @@ class ThumbnailCache:
         cache_dir: Optional[Path] = None,
         max_age_days: int = DEFAULT_MAX_AGE_DAYS
     ) -> None:
-        self._cache_dir = cache_dir or Path.cwd() / self.DEFAULT_CACHE_DIR
+        if cache_dir is None:
+            if getattr(sys, 'frozen', False):
+                cache_dir = Path.home() / "AppData" / "Local" / "WallpaperByMonitor" / "thumbnails"
+            else:
+                cache_dir = Path(__file__).resolve().parent / ".." / "thumbnails"
+        self._cache_dir = Path(cache_dir)
         self._cache_dir.mkdir(parents=True, exist_ok=True)
         self._max_age_days = max_age_days
 
