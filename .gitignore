@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+.venv/
+
+# PyInstaller
+build/
+dist/
+
+# pytest
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Thumbnails/cache
+.thumbnails/
+*.thumb
+
+# Archivos de salida
+output/
+wallpapers/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

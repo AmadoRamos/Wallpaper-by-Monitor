@@ -1,0 +1,10 @@
+{
+    "mode": 1,
+    "folder_landscape": null,
+    "folder_portrait": null,
+    "status": "on",
+    "auto_change_enabled": true,
+    "auto_change_interval": 5,
+    "auto_change_unit": "minutes",
+    "start_with_windows": false
+}

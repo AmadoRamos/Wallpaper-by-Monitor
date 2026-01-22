@@ -1,0 +1,7 @@
+customtkinter==5.2.2
+pillow==11.1.0
+pystray==0.19.5
+pywin32==308
+pywinstyles==1.8
+tkinterdnd2==0.4.3
+win11toast==0.36.2
