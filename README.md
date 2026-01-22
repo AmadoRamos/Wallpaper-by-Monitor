@@ -6,6 +6,7 @@
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-yellow.svg)
 ![License](https://img.shields.io/badge/license-MIT-green.svg)
 ![Version](https://img.shields.io/badge/version-1.0.0-orange.svg)
+![AI-Assisted](https://img.shields.io/badge/AI--Assisted-Development-yellowgreen.svg)
 
 **Aplicación de escritorio para Windows que gestiona wallpapers en configuraciones multi-monitor**
 
@@ -23,7 +24,7 @@ Wallpaper by Monitor es una aplicación de escritorio diseñada para usuarios de
 - **Wallpapers personalizados**: Selecciona diferentes carpetas de imágenes para cada monitor
 - **Cambio automático**: Programa cambios automáticos de wallpaper en intervalos configurables
 - **Integración con bandeja**: Minimiza a la bandeja del sistema para uso continuo
-- **Notificaciones toast**: Recibe notificaciones de Windows sobre cambios de wallpaper
+- **Notificaciones configurables**: Activa o desactiva notificaciones por tipo (configuración, wallpaper, estado del sistema). Los errores siempre se muestran.
 - **Estilo moderno**: Interfaz con soporte para efectos Mica de Windows 11
 - **Arquitectura extensible**: Código modular con EventBus para comunicación entre componentes
 - **Ejecutable portable**: Genera un .exe único con PyInstaller
@@ -77,6 +78,16 @@ Descarga el archivo `.exe` desde la sección de [releases](https://github.com/Am
 4. **Minimizar a bandeja**:
    - Cierra la ventana para minimizar a la bandeja
    - Usa el icono de la bandeja para restaurar o cambiar wallpaper
+
+5. **Configurar notificaciones**:
+   - Ve a la sección "Configuración"
+   - En la sección "Notificaciones":
+     - Activa o desactiva todas las notificaciones con el switch maestro
+     - Configura tipos específicos:
+       - **Configuración y carpetas**: Notificaciones al guardar configuración o seleccionar carpetas
+       - **Wallpaper cambiado**: Notificación cuando el wallpaper se actualiza exitosamente
+       - **Estado del sistema**: Notificaciones cuando no hay imágenes o monitores detectados
+   - Los errores siempre se muestran independientemente de la configuración
 
 ## Construcción del ejecutable
 
