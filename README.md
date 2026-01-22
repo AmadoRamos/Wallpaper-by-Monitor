@@ -56,7 +56,7 @@ python -m wallpaper_by_monitor.main
 
 ### Opción 2: Descargar ejecutable
 
-Descarga el archivo `.exe` desde la sección de [releases](https://github.com/AmadoRamos/wallpaper_by_monitor/releases) y ejecútalo directamente.
+Descarga el archivo `.exe` desde la sección de [releases](https://github.com/AmadoRamos/Wallpaper-by-Monitor/releases) y ejecútalo directamente.
 
 ## Uso
 
