@@ -211,13 +211,13 @@ class App(CTk):
 
             if not images_by_monitor:
                 logger.warning("No hay imágenes configuradas")
-                ToastNotifier.show_no_images("ambos")
+                ToastNotifier.show_no_images("ambos", self._config)
                 return False
 
             monitor_info = get_monitor_info()
             if not monitor_info:
                 logger.error("No se detectaron monitores")
-                ToastNotifier.show_no_monitors()
+                ToastNotifier.show_no_monitors(self._config)
                 return False
 
             create_combined_wallpaper(
@@ -229,7 +229,7 @@ class App(CTk):
             set_wallpaper_style("span")
 
             logger.info("Wallpaper actualizado correctamente")
-            ToastNotifier.show_wallpaper_changed()
+            ToastNotifier.show_wallpaper_changed(self._config)
 
             if 'main' in self._views:
                 self._views['main'].update_wallpaper()

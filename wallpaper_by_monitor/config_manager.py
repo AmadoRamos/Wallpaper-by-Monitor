@@ -18,6 +18,10 @@ class AppConfig:
     auto_change_interval: int = 60
     auto_change_unit: str = "minutes"
     start_with_windows: bool = False
+    notifications_enabled: bool = True
+    notify_config: bool = True
+    notify_wallpaper: bool = True
+    notify_status: bool = True
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -33,7 +37,11 @@ class AppConfig:
             auto_change_enabled=data.get("auto_change_enabled", False),
             auto_change_interval=data.get("auto_change_interval", 60),
             auto_change_unit=data.get("auto_change_unit", "minutes"),
-            start_with_windows=data.get("start_with_windows", False)
+            start_with_windows=data.get("start_with_windows", False),
+            notifications_enabled=data.get("notifications_enabled", True),
+            notify_config=data.get("notify_config", True),
+            notify_wallpaper=data.get("notify_wallpaper", True),
+            notify_status=data.get("notify_status", True)
         )
 
 

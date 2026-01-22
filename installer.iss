@@ -4,15 +4,15 @@
 
 [Setup]
 AppName=Wallpaper by Monitor
-AppVersion=1.0.0
-AppVerName=Wallpaper by Monitor 1.0.0
+AppVersion=1.0.2
+AppVerName=Wallpaper by Monitor 1.0.2
 VersionInfoCompany=AmadoRamos
 VersionInfoCopyright=Copyright 2024
 AppPublisher=AmadoRamos
 DefaultDirName={autopf}\WallpaperByMonitor
 DefaultGroupName=WallpaperByMonitor
 AllowNoIcons=yes
-OutputBaseFilename=WallpaperByMonitor_v1.0.0_Setup
+OutputBaseFilename=WallpaperByMonitor_v1.0.2_Setup
 OutputDir=output\
 Compression=lzma2
 SolidCompression=yes

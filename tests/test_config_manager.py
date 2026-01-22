@@ -21,6 +21,10 @@ class TestAppConfig:
         assert config.auto_change_interval == 60
         assert config.auto_change_unit == "minutes"
         assert config.start_with_windows == False
+        assert config.notifications_enabled == True
+        assert config.notify_config == True
+        assert config.notify_wallpaper == True
+        assert config.notify_status == True
 
     def test_custom_values(self) -> None:
         config = AppConfig(
@@ -31,7 +35,11 @@ class TestAppConfig:
             auto_change_enabled=True,
             auto_change_interval=30,
             auto_change_unit="hours",
-            start_with_windows=True
+            start_with_windows=True,
+            notifications_enabled=True,
+            notify_config=True,
+            notify_wallpaper=False,
+            notify_status=True
         )
         assert config.mode == 2
         assert config.folder_landscape == "/path/to/landscape"
@@ -41,6 +49,10 @@ class TestAppConfig:
         assert config.auto_change_interval == 30
         assert config.auto_change_unit == "hours"
         assert config.start_with_windows == True
+        assert config.notifications_enabled == True
+        assert config.notify_config == True
+        assert config.notify_wallpaper == False
+        assert config.notify_status == True
 
     def test_to_dict(self) -> None:
         config = AppConfig(mode=2, folder_landscape="/landscape")
@@ -53,6 +65,10 @@ class TestAppConfig:
         assert data["auto_change_interval"] == 60
         assert data["auto_change_unit"] == "minutes"
         assert data["start_with_windows"] == False
+        assert data["notifications_enabled"] == True
+        assert data["notify_config"] == True
+        assert data["notify_wallpaper"] == True
+        assert data["notify_status"] == True
 
     def test_from_dict(self) -> None:
         data = {
@@ -63,7 +79,11 @@ class TestAppConfig:
             "auto_change_enabled": True,
             "auto_change_interval": 120,
             "auto_change_unit": "hours",
-            "start_with_windows": True
+            "start_with_windows": True,
+            "notifications_enabled": False,
+            "notify_config": True,
+            "notify_wallpaper": False,
+            "notify_status": True
         }
         config = AppConfig.from_dict(data)
         assert config.mode == 2
@@ -74,6 +94,10 @@ class TestAppConfig:
         assert config.auto_change_interval == 120
         assert config.auto_change_unit == "hours"
         assert config.start_with_windows == True
+        assert config.notifications_enabled == False
+        assert config.notify_config == True
+        assert config.notify_wallpaper == False
+        assert config.notify_status == True
 
     def test_from_dict_with_defaults(self) -> None:
         data = {"mode": 1}
@@ -86,6 +110,10 @@ class TestAppConfig:
         assert config.auto_change_interval == 60
         assert config.auto_change_unit == "minutes"
         assert config.start_with_windows == False
+        assert config.notifications_enabled == True
+        assert config.notify_config == True
+        assert config.notify_wallpaper == True
+        assert config.notify_status == True
 
 
 class TestConfigManager:

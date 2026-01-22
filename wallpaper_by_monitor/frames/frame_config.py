@@ -70,6 +70,7 @@ class FrameConfig(CTkScrollableFrame):
         self._setup_position_section()
         self._setup_output_folder_section()
         self._setup_auto_section()
+        self._setup_notifications_section()
 
     def _setup_header(self) -> None:
         self.title_label = CTkLabel(
@@ -249,7 +250,8 @@ class FrameConfig(CTkScrollableFrame):
         if self._config:
             self._config.output_folder = folder_path
             self._config_manager.save(self._config)
-            ToastNotifier.show_config_saved()
+            from ..toast_notifier import ToastNotifier
+            ToastNotifier.show_config_saved(self._config)
             self._on_change()
 
     def _create_folder_selector(
@@ -489,6 +491,118 @@ class FrameConfig(CTkScrollableFrame):
 
         self._update_position_buttons()
         self._update_status()
+        self._master_notify_switch.select() if config.notifications_enabled else self._master_notify_switch.deselect()
+        self._update_notification_switches()
 
     def update_status(self, text: str) -> None:
         self._status_label.configure(text=text)
+
+    def _setup_notifications_section(self) -> None:
+        section_container = CTkFrame(self, fg_color="transparent")
+        section_container.grid(row=6, column=0, padx=30, pady=(20, 0), sticky="ew")
+        section_container.grid_columnconfigure(0, weight=1)
+
+        header = _create_section_header(section_container, "Notificaciones")
+        header.grid(row=0, column=0, pady=(0, 10), sticky="ew")
+
+        notify_frame = CTkFrame(section_container, fg_color="gray12", border_width=1, border_color="gray25", corner_radius=8)
+        notify_frame.grid(row=1, column=0, sticky="ew")
+        notify_frame.grid_columnconfigure(0, weight=1)
+        notify_frame.grid_columnconfigure(1, weight=0)
+
+        CTkLabel(
+            notify_frame,
+            text="Activar todas las notificaciones",
+            font=("Segoe UI", 13)
+        ).grid(row=0, column=0, padx=15, pady=(15, 8), sticky="w")
+
+        self._master_notify_switch = CTkSwitch(
+            notify_frame,
+            text="",
+            progress_color="#0067c0",
+            command=self._on_master_notify_toggle
+        )
+        self._master_notify_switch.grid(row=0, column=1, padx=15, pady=(15, 10), sticky="e")
+
+        CTkLabel(
+            notify_frame,
+            text="Notificaciones de configuración y carpetas",
+            font=("Segoe UI", 12)
+        ).grid(row=1, column=0, padx=(30, 15), pady=(5, 5), sticky="w")
+
+        self._config_notify_switch = CTkSwitch(
+            notify_frame,
+            text="",
+            progress_color="#0067c0",
+            command=lambda: self._on_notify_toggle("config")
+        )
+        self._config_notify_switch.grid(row=1, column=1, padx=15, pady=(5, 5), sticky="e")
+
+        CTkLabel(
+            notify_frame,
+            text="Notificaciones de wallpaper cambiado",
+            font=("Segoe UI", 12)
+        ).grid(row=2, column=0, padx=(30, 15), pady=(5, 5), sticky="w")
+
+        self._wallpaper_notify_switch = CTkSwitch(
+            notify_frame,
+            text="",
+            progress_color="#0067c0",
+            command=lambda: self._on_notify_toggle("wallpaper")
+        )
+        self._wallpaper_notify_switch.grid(row=2, column=1, padx=15, pady=(5, 5), sticky="e")
+
+        CTkLabel(
+            notify_frame,
+            text="Notificaciones de estado del sistema",
+            font=("Segoe UI", 12)
+        ).grid(row=3, column=0, padx=(30, 15), pady=(5, 15), sticky="w")
+
+        self._status_notify_switch = CTkSwitch(
+            notify_frame,
+            text="",
+            progress_color="#0067c0",
+            command=lambda: self._on_notify_toggle("status")
+        )
+        self._status_notify_switch.grid(row=3, column=1, padx=15, pady=(5, 15), sticky="e")
+
+    def _on_master_notify_toggle(self) -> None:
+        now = datetime.now()
+        if now - self._last_save_time < timedelta(milliseconds=500):
+            return
+        self._last_save_time = now
+
+        enabled = bool(self._master_notify_switch.get())
+        if self._config:
+            self._config.notifications_enabled = enabled
+            self._config_manager.save(self._config)
+        self._update_notification_switches()
+
+    def _on_notify_toggle(self, notify_type: str) -> None:
+        now = datetime.now()
+        if now - self._last_save_time < timedelta(milliseconds=500):
+            return
+        self._last_save_time = now
+
+        if self._config:
+            if notify_type == "config":
+                self._config.notify_config = bool(self._config_notify_switch.get())
+            elif notify_type == "wallpaper":
+                self._config.notify_wallpaper = bool(self._wallpaper_notify_switch.get())
+            elif notify_type == "status":
+                self._config.notify_status = bool(self._status_notify_switch.get())
+            self._config_manager.save(self._config)
+
+    def _update_notification_switches(self) -> None:
+        if not self._config:
+            return
+
+        master_enabled = self._config.notifications_enabled
+        self._config_notify_switch.configure(state="normal" if master_enabled else "disabled")
+        self._wallpaper_notify_switch.configure(state="normal" if master_enabled else "disabled")
+        self._status_notify_switch.configure(state="normal" if master_enabled else "disabled")
+
+        if master_enabled:
+            self._config_notify_switch.select() if self._config.notify_config else self._config_notify_switch.deselect()
+            self._wallpaper_notify_switch.select() if self._config.notify_wallpaper else self._wallpaper_notify_switch.deselect()
+            self._status_notify_switch.select() if self._config.notify_status else self._status_notify_switch.deselect()
