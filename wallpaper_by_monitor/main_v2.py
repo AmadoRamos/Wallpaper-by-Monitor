@@ -1,3 +1,4 @@
+"""Main module for setting wallpapers by monitor configuration."""
 import ctypes
 import logging
 import random
@@ -17,6 +18,15 @@ logger = logging.getLogger(__name__)
 
 
 def get_folders_from_config() -> tuple[dict[int, str | None], int]:
+    """
+    Retrieves wallpaper folder paths and mode from the configuration file.
+    Returns:
+        tuple[dict[int, str | None], int]: 
+            A tuple containing:
+                - A dictionary mapping orientation (0 for landscape, 1 for portrait) to their respective folder paths (or None if not set).
+                - An integer representing the current mode from the configuration.
+    """
+
     config_manager = ConfigManager("config.json")
     config = config_manager.load()
     mode = config.mode

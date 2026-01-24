@@ -102,6 +102,11 @@ class App(CTk):
         if self._config.auto_change_enabled:
             self._start_auto_change()
 
+        # Check if started minimized (e.g., from Windows startup)
+        if "--minimized" in sys.argv:
+            logger.info("Iniciando minimizado en la bandeja...")
+            self.after(100, self._minimize_to_tray)
+
     def _setup_ui(self) -> None:
         self.grid_rowconfigure(0, weight=1)
         self.grid_columnconfigure(0, weight=0)
@@ -173,6 +178,8 @@ class App(CTk):
 
     def _show_window(self) -> None:
         self.deiconify()
+        self.focus_force()
+        self.lift()
         logger.info("Ventana restaurada")
 
     def _quit(self) -> None:

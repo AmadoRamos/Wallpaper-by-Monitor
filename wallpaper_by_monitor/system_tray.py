@@ -30,7 +30,7 @@ class SystemTrayManager:
 
     def _create_menu(self) -> Menu:
         return Menu(
-            MenuItem("Mostrar ventana", self._on_show_clicked),
+            MenuItem("Mostrar ventana", self._on_show_clicked, default=True),
             MenuItem("Cambiar wallpaper", self._on_change_wallpaper_clicked),
             MenuItem("───", None),
             MenuItem(

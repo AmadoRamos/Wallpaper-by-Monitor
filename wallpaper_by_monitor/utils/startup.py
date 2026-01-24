@@ -11,8 +11,8 @@ APP_NAME = "Wallpaper by Monitor"
 
 def get_exe_path() -> str:
     if getattr(sys, 'frozen', False):
-        return sys.executable
-    return str(Path(__file__).parent.parent / "main.py")
+        return f'"{sys.executable}" --minimized'
+    return f'"{sys.executable}" "{Path(__file__).parent.parent / "main.py"}" --minimized'
 
 
 def is_startup_enabled() -> bool:
@@ -21,7 +21,9 @@ def is_startup_enabled() -> bool:
         try:
             value, _ = winreg.QueryValueEx(key, APP_NAME)
             winreg.CloseKey(key)
-            return value == get_exe_path()
+            # Check if the path is in the value (to handle potential quoting/args differences)
+            expected = get_exe_path()
+            return value.strip() == expected.strip()
         except FileNotFoundError:
             winreg.CloseKey(key)
             return False

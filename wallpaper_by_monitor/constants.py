@@ -1,4 +1,4 @@
-import os
+"""Constants used throughout the Wallpaper by Monitor application."""
 import sys
 from pathlib import Path
 from typing import Final
