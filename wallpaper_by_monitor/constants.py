@@ -5,12 +5,13 @@ from typing import Final
 
 if getattr(sys, 'frozen', False) and hasattr(sys, '_MEIPASS'):
     BASE_DIR = Path(sys._MEIPASS)
+    PROJECT_ROOT = BASE_DIR
 else:
     BASE_DIR = Path(__file__).resolve().parent
+    PROJECT_ROOT = BASE_DIR.parent
 
-PROJECT_ROOT = BASE_DIR
-IMAGES_DIR = PROJECT_ROOT / "images"
-WALLPAPERS_DIR = PROJECT_ROOT / "wallpapers"
+IMAGES_DIR = BASE_DIR / "images"
+WALLPAPERS_DIR = BASE_DIR / "wallpapers"
 CONFIG_PATH = PROJECT_ROOT / "config.json"
 
 BUTTON_1_PATH = IMAGES_DIR / "boton_1.png"

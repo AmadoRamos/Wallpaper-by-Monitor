@@ -45,6 +45,13 @@ logger = logging.getLogger(__name__)
 class App(CTk):
     def __init__(self) -> None:
         super().__init__()
+        
+        # Check if started minimized (e.g., from Windows startup)
+        self._start_minimized = "--minimized" in sys.argv
+        if self._start_minimized:
+            self.withdraw()
+            logger.info("Iniciando minimizado en la bandeja...")
+
         self.title("Wallpaper by Monitor")
         self._loop: asyncio.AbstractEventLoop | None = None
         self._system_tray: SystemTrayManager | None = None
@@ -103,9 +110,8 @@ class App(CTk):
             self._start_auto_change()
 
         # Check if started minimized (e.g., from Windows startup)
-        if "--minimized" in sys.argv:
-            logger.info("Iniciando minimizado en la bandeja...")
-            self.after(100, self._minimize_to_tray)
+        if self._start_minimized:
+            self.after(10, self._minimize_to_tray)
 
     def _setup_ui(self) -> None:
         self.grid_rowconfigure(0, weight=1)
