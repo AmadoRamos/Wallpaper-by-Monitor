@@ -24,8 +24,11 @@ from wallpaper_by_monitor.constants import (
     BUTTON_1_PATH,
     DEFAULT_BG_PATH,
     DEFAULT_LOGO_PATH,
-    DEFAULT_WALLPAPER_PATH
+    DEFAULT_WALLPAPER_PATH,
+    APP_VERSION,
+    LOGS_DIR
 )
+from wallpaper_by_monitor.logging_config import setup_logging
 from wallpaper_by_monitor.utils.default_wallpaper import create_default_combined_wallpaper, create_default_wallpaper
 from wallpaper_by_monitor.frames.frame_sidebar import Sidebar, SIDEBAR_WIDTH
 from wallpaper_by_monitor.frames.frame_main import FrameMain
@@ -35,10 +38,8 @@ from wallpaper_by_monitor.system_tray import SystemTrayManager
 from wallpaper_by_monitor.toast_notifier import ToastNotifier
 from wallpaper_by_monitor.main_v2 import get_image_files_with_default, get_monitor_info, create_combined_wallpaper, set_wallpaper_style
 
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-)
+# Configure logging
+setup_logging(log_dir=LOGS_DIR, level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 
@@ -52,7 +53,7 @@ class App(CTk):
             self.withdraw()
             logger.info("Iniciando minimizado en la bandeja...")
 
-        self.title("Wallpaper by Monitor")
+        self.title(f"Wallpaper by Monitor v{APP_VERSION}")
         self._loop: asyncio.AbstractEventLoop | None = None
         self._system_tray: SystemTrayManager | None = None
         self._timer: Timer | None = None

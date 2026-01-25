@@ -46,8 +46,25 @@ def _create_section_header(parent: Any, text: str) -> CTkFrame:
         font=("Segoe UI", 16, "bold"),
         text_color="white"
     ).grid(row=0, column=0, padx=0, pady=(10, 5), sticky="w")
-
     return header_frame
+
+
+def _create_config_row(parent: Any, row: int) -> CTkFrame:
+    """Creates a row frame with hover effect."""
+    row_frame = CTkFrame(parent, fg_color="transparent", corner_radius=6)
+    row_frame.grid(row=row, column=0, columnspan=2, sticky="ew", padx=4, pady=2)
+    row_frame.grid_columnconfigure(0, weight=1)
+
+    def on_enter(e):
+        row_frame.configure(fg_color="gray20")
+
+    def on_leave(e):
+        row_frame.configure(fg_color="transparent")
+
+    row_frame.bind("<Enter>", on_enter)
+    row_frame.bind("<Leave>", on_leave)
+
+    return row_frame
 
 
 class FrameConfig(CTkScrollableFrame):
@@ -326,30 +343,33 @@ class FrameConfig(CTkScrollableFrame):
         auto_frame = CTkFrame(section_container, fg_color="gray12", border_width=1, border_color="gray25", corner_radius=8)
         auto_frame.grid(row=1, column=0, sticky="ew")
         auto_frame.grid_columnconfigure(0, weight=1)
-        auto_frame.grid_columnconfigure(1, weight=0)
 
+        # Row 1: Activar cambio automático
+        row1 = _create_config_row(auto_frame, 0)
         CTkLabel(
-            auto_frame,
+            row1,
             text="Activar cambio automático",
             font=("Segoe UI", 13)
         ).grid(row=0, column=0, padx=15, pady=(15, 8), sticky="w")
 
         self._auto_switch = CTkSwitch(
-            auto_frame,
+            row1,
             text="",
             progress_color="#0067c0",
             command=self._on_auto_toggle
         )
-        self._auto_switch.grid(row=0, column=1, padx=15, pady=(20, 10), sticky="e")
+        self._auto_switch.grid(row=0, column=1, padx=15, pady=(15, 10), sticky="e")
 
+        # Row 2: Intervalo entre cambios
+        row2 = _create_config_row(auto_frame, 1)
         CTkLabel(
-            auto_frame,
+            row2,
             text="Intervalo entre cambios",
             font=("Segoe UI", 13)
-        ).grid(row=1, column=0, padx=15, pady=(10, 5), sticky="w")
+        ).grid(row=0, column=0, padx=15, pady=(15, 8), sticky="w")
 
-        interval_frame = CTkFrame(auto_frame, fg_color="transparent")
-        interval_frame.grid(row=1, column=1, padx=15, pady=5, sticky="e")
+        interval_frame = CTkFrame(row2, fg_color="transparent")
+        interval_frame.grid(row=0, column=1, padx=15, pady=5, sticky="e")
 
         self._interval_entry = CTkEntry(interval_frame, width=60, font=("Segoe UI", 12))
         self._interval_entry.insert(0, "60")
@@ -367,27 +387,30 @@ class FrameConfig(CTkScrollableFrame):
         self._unit_combo.set("minutos")
         self._unit_combo.grid(row=0, column=1, padx=(5, 0), pady=5)
 
+        # Row 3: Iniciar con Windows
+        row3 = _create_config_row(auto_frame, 2)
         CTkLabel(
-            auto_frame,
+            row3,
             text="Iniciar con Windows",
             font=("Segoe UI", 13)
-        ).grid(row=3, column=0, padx=15, pady=(15, 8), sticky="w")
+        ).grid(row=0, column=0, padx=15, pady=(15, 8), sticky="w")
 
         self._startup_switch = CTkSwitch(
-            auto_frame,
+            row3,
             text="",
             progress_color="#0067c0",
             command=self._on_startup_toggle
         )
-        self._startup_switch.grid(row=3, column=1, padx=15, pady=(15, 10), sticky="e")
+        self._startup_switch.grid(row=0, column=1, padx=15, pady=(15, 10), sticky="e")
 
+        # Row 4: Status Label
         self._status_label = CTkLabel(
             auto_frame,
             text="Estado: Inactivo",
             font=("Segoe UI", 11),
             text_color="gray60"
         )
-        self._status_label.grid(row=4, column=0, columnspan=2, padx=15, pady=(15, 15), sticky="w")
+        self._status_label.grid(row=3, column=0, columnspan=2, padx=15, pady=(5, 15), sticky="w")
 
     def _on_auto_toggle(self) -> None:
         now = datetime.now()
@@ -508,63 +531,70 @@ class FrameConfig(CTkScrollableFrame):
         notify_frame = CTkFrame(section_container, fg_color="gray12", border_width=1, border_color="gray25", corner_radius=8)
         notify_frame.grid(row=1, column=0, sticky="ew")
         notify_frame.grid_columnconfigure(0, weight=1)
-        notify_frame.grid_columnconfigure(1, weight=0)
 
+        # Row 1: Master Toggle
+        row1 = _create_config_row(notify_frame, 0)
         CTkLabel(
-            notify_frame,
+            row1,
             text="Activar todas las notificaciones",
             font=("Segoe UI", 13)
         ).grid(row=0, column=0, padx=15, pady=(15, 8), sticky="w")
 
         self._master_notify_switch = CTkSwitch(
-            notify_frame,
+            row1,
             text="",
             progress_color="#0067c0",
             command=self._on_master_notify_toggle
         )
         self._master_notify_switch.grid(row=0, column=1, padx=15, pady=(15, 10), sticky="e")
 
+        # Row 2: Config Notify
+        row2 = _create_config_row(notify_frame, 1)
         CTkLabel(
-            notify_frame,
+            row2,
             text="Notificaciones de configuración y carpetas",
             font=("Segoe UI", 12)
-        ).grid(row=1, column=0, padx=(30, 15), pady=(5, 5), sticky="w")
+        ).grid(row=0, column=0, padx=(30, 15), pady=(5, 5), sticky="w")
 
         self._config_notify_switch = CTkSwitch(
-            notify_frame,
+            row2,
             text="",
             progress_color="#0067c0",
             command=lambda: self._on_notify_toggle("config")
         )
-        self._config_notify_switch.grid(row=1, column=1, padx=15, pady=(5, 5), sticky="e")
+        self._config_notify_switch.grid(row=0, column=1, padx=15, pady=(5, 5), sticky="e")
 
+        # Row 3: Wallpaper Notify
+        row3 = _create_config_row(notify_frame, 2)
         CTkLabel(
-            notify_frame,
+            row3,
             text="Notificaciones de wallpaper cambiado",
             font=("Segoe UI", 12)
-        ).grid(row=2, column=0, padx=(30, 15), pady=(5, 5), sticky="w")
+        ).grid(row=0, column=0, padx=(30, 15), pady=(5, 5), sticky="w")
 
         self._wallpaper_notify_switch = CTkSwitch(
-            notify_frame,
+            row3,
             text="",
             progress_color="#0067c0",
             command=lambda: self._on_notify_toggle("wallpaper")
         )
-        self._wallpaper_notify_switch.grid(row=2, column=1, padx=15, pady=(5, 5), sticky="e")
+        self._wallpaper_notify_switch.grid(row=0, column=1, padx=15, pady=(5, 5), sticky="e")
 
+        # Row 4: Status Notify
+        row4 = _create_config_row(notify_frame, 3)
         CTkLabel(
-            notify_frame,
+            row4,
             text="Notificaciones de estado del sistema",
             font=("Segoe UI", 12)
-        ).grid(row=3, column=0, padx=(30, 15), pady=(5, 15), sticky="w")
+        ).grid(row=0, column=0, padx=(30, 15), pady=(5, 15), sticky="w")
 
         self._status_notify_switch = CTkSwitch(
-            notify_frame,
+            row4,
             text="",
             progress_color="#0067c0",
             command=lambda: self._on_notify_toggle("status")
         )
-        self._status_notify_switch.grid(row=3, column=1, padx=15, pady=(5, 15), sticky="e")
+        self._status_notify_switch.grid(row=0, column=1, padx=15, pady=(5, 15), sticky="e")
 
     def _on_master_notify_toggle(self) -> None:
         now = datetime.now()
@@ -575,6 +605,10 @@ class FrameConfig(CTkScrollableFrame):
         enabled = bool(self._master_notify_switch.get())
         if self._config:
             self._config.notifications_enabled = enabled
+            # Synchronize sub-notifications with master toggle
+            self._config.notify_config = enabled
+            self._config.notify_wallpaper = enabled
+            self._config.notify_status = enabled
             self._config_manager.save(self._config)
         self._update_notification_switches()
 
@@ -598,11 +632,19 @@ class FrameConfig(CTkScrollableFrame):
             return
 
         master_enabled = self._config.notifications_enabled
-        self._config_notify_switch.configure(state="normal" if master_enabled else "disabled")
-        self._wallpaper_notify_switch.configure(state="normal" if master_enabled else "disabled")
-        self._status_notify_switch.configure(state="normal" if master_enabled else "disabled")
 
-        if master_enabled:
-            self._config_notify_switch.select() if self._config.notify_config else self._config_notify_switch.deselect()
-            self._wallpaper_notify_switch.select() if self._config.notify_wallpaper else self._wallpaper_notify_switch.deselect()
-            self._status_notify_switch.select() if self._config.notify_status else self._status_notify_switch.deselect()
+        # Set temporary normal state to allow select/deselect to work visually
+        self._config_notify_switch.configure(state="normal")
+        self._wallpaper_notify_switch.configure(state="normal")
+        self._status_notify_switch.configure(state="normal")
+
+        # Update visual values
+        self._config_notify_switch.select() if self._config.notify_config else self._config_notify_switch.deselect()
+        self._wallpaper_notify_switch.select() if self._config.notify_wallpaper else self._wallpaper_notify_switch.deselect()
+        self._status_notify_switch.select() if self._config.notify_status else self._status_notify_switch.deselect()
+
+        # Set final state
+        if not master_enabled:
+            self._config_notify_switch.configure(state="disabled")
+            self._wallpaper_notify_switch.configure(state="disabled")
+            self._status_notify_switch.configure(state="disabled")

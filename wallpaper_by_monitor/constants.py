@@ -1,18 +1,39 @@
 """Constants used throughout the Wallpaper by Monitor application."""
 import sys
+import os
 from pathlib import Path
 from typing import Final
 
-if getattr(sys, 'frozen', False) and hasattr(sys, '_MEIPASS'):
+if getattr(sys, 'frozen', False):
+    # En producción (ejecutable), usar AppData para archivos modificables
+    USER_DATA_DIR = Path(os.environ.get("APPDATA", "")) / "WallpaperByMonitor"
     BASE_DIR = Path(sys._MEIPASS)
     PROJECT_ROOT = BASE_DIR
 else:
+    # En desarrollo, usar la raíz del proyecto
     BASE_DIR = Path(__file__).resolve().parent
     PROJECT_ROOT = BASE_DIR.parent
+    USER_DATA_DIR = PROJECT_ROOT
+
+USER_DATA_DIR.mkdir(parents=True, exist_ok=True)
 
 IMAGES_DIR = BASE_DIR / "images"
-WALLPAPERS_DIR = BASE_DIR / "wallpapers"
-CONFIG_PATH = PROJECT_ROOT / "config.json"
+WALLPAPERS_DIR = USER_DATA_DIR / "wallpapers"
+CONFIG_PATH = USER_DATA_DIR / "config.json"
+VERSION_PATH = PROJECT_ROOT / "VERSION"
+LOGS_DIR = USER_DATA_DIR / "logs"
+
+
+def _get_version() -> str:
+    try:
+        if VERSION_PATH.exists():
+            return VERSION_PATH.read_text().strip()
+    except Exception:
+        pass
+    return "1.0.3"  # Fallback
+
+
+APP_VERSION: Final = _get_version()
 
 BUTTON_1_PATH = IMAGES_DIR / "boton_1.png"
 BUTTON_2_PATH = IMAGES_DIR / "boton_2.png"

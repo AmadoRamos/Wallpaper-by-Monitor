@@ -1,10 +1,12 @@
 
 """Configuration manager for the Wallpaper by Monitor application."""
 from dataclasses import dataclass, asdict
-from pathlib import Path
-from typing import Optional
 import json
 import logging
+import shutil
+import sys
+from pathlib import Path
+from typing import Optional
 
 logger = logging.getLogger(__name__)
 
@@ -121,6 +123,16 @@ class ConfigManager:
             None: All exceptions are handled internally and logged.
         """
         try:
+            # Migración: Si no existe en el nuevo path, buscar en el viejo
+            if not self.config_path.exists():
+                old_config_path = Path(sys.executable).parent / "config.json" if getattr(sys, 'frozen', False) else None
+                if old_config_path and old_config_path.exists():
+                    try:
+                        shutil.copy2(old_config_path, self.config_path)
+                        logger.info(f"Configuración migrada desde {old_config_path} a {self.config_path}")
+                    except Exception as e:
+                        logger.error(f"Error al migrar configuración: {e}")
+
             if self.config_path.exists():
                 with open(self.config_path, "r", encoding="utf-8") as f:
                     data = json.load(f)

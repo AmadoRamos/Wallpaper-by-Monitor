@@ -9,7 +9,8 @@ from ..constants import (
     FOLDER_ICON_PATH,
     FOLDER_ICON_W_PATH,
     FOLDER_ICON_SIZE,
-    APP_LOGO_PATH
+    APP_LOGO_PATH,
+    APP_VERSION
 )
 from PIL import Image
 
@@ -65,7 +66,7 @@ class Sidebar(CTkFrame):
 
         version_label = CTkLabel(
             self,
-            text="v1.0",
+            text=f"v{APP_VERSION}",
             font=("Arial", 10),
             text_color="gray50"
         )

@@ -3,6 +3,10 @@
 
 block_cipher = None
 
+# Read version from VERSION file
+with open('VERSION', 'r') as f:
+    version = f.read().strip()
+
 a = Analysis(
     ['wallpaper_by_monitor/main.py'],
     pathex=['D:/DEV/tradersync/libreries/wallpaper_by_monitor'],
@@ -10,7 +14,7 @@ a = Analysis(
     datas=[
         ('wallpaper_by_monitor/images', 'images'),
         ('wallpaper_by_monitor/wallpapers', 'wallpapers'),
-        ('config.json', '.'),
+        ('VERSION', '.'),
     ],
     hiddenimports=[
         'ctypes',

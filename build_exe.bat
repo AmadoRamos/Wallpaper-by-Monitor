@@ -10,6 +10,8 @@ cd /d "%SCRIPT_DIR%"
 if exist "dist" rmdir /s /q dist
 if exist "build" rmdir /s /q build
 
+set /p APP_VERSION=<VERSION
+
 echo.
 echo Generando ejecutable...
 echo.
@@ -43,7 +45,7 @@ if not defined ISCC_PATH (
     exit /b 1
 )
 
-"%ISCC_PATH%" installer.iss
+"%ISCC_PATH%" /DAppVersion=%APP_VERSION% installer.iss
 
 if %errorlevel% neq 0 (
     echo ERROR: Fallo al generar instalador
@@ -56,7 +58,7 @@ echo ===============================
 echo Proceso completado
 echo ===============================
 echo.
-echo Instalador: output\WallpaperByMonitor_v1.0.0_Setup.exe
+echo Instalador: output\WallpaperByMonitor_v%APP_VERSION%_Setup.exe
 echo.
 
 pause
