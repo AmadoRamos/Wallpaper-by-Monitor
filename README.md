@@ -5,7 +5,7 @@
 ![Python](https://img.shields.io/badge/python-3.8+-blue.svg)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-yellow.svg)
 ![License](https://img.shields.io/badge/license-MIT-green.svg)
-![Version](https://img.shields.io/badge/version-1.0.5-orange.svg)
+![Version](https://img.shields.io/badge/version-1.0.6-orange.svg)
 ![AI-Assisted](https://img.shields.io/badge/AI--Assisted-Development-yellowgreen.svg)
 
 **Aplicación de escritorio para Windows que gestiona wallpapers en configuraciones multi-monitor**
@@ -17,6 +17,12 @@
 ## Descripción
 
 Wallpaper by Monitor es una aplicación de escritorio diseñada para usuarios de Windows con múltiples monitores. Permite establecer diferentes wallpapers para cada pantalla, con soporte completo para configuraciones landscape y portrait (incluyendo monitores ultrawide). La aplicación incluye funcionalidades avanzadas como cambio automático de wallpapers, integración con la bandeja del sistema y notificaciones toast.
+
+## Novedades en v1.0.6
+
+- **Estabilidad mejorada**: Resolución de fugas de memoria en el procesamiento de imágenes y carga asíncrona.
+- **Robustez de UI**: Corrección de errores críticos en la gestión de imágenes de Tkinter.
+- **Gestión de tareas**: Optimización del manejo de tareas en segundo plano para evitar procesos huérfanos.
 
 ## Características
 
