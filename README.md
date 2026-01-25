@@ -5,7 +5,7 @@
 ![Python](https://img.shields.io/badge/python-3.8+-blue.svg)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-yellow.svg)
 ![License](https://img.shields.io/badge/license-MIT-green.svg)
-![Version](https://img.shields.io/badge/version-1.0.0-orange.svg)
+![Version](https://img.shields.io/badge/version-1.0.5-orange.svg)
 ![AI-Assisted](https://img.shields.io/badge/AI--Assisted-Development-yellowgreen.svg)
 
 **Aplicación de escritorio para Windows que gestiona wallpapers en configuraciones multi-monitor**
@@ -25,9 +25,10 @@ Wallpaper by Monitor es una aplicación de escritorio diseñada para usuarios de
 - **Cambio automático**: Programa cambios automáticos de wallpaper en intervalos configurables
 - **Integración con bandeja**: Minimiza a la bandeja del sistema para uso continuo
 - **Notificaciones configurables**: Activa o desactiva notificaciones por tipo (configuración, wallpaper, estado del sistema). Los errores siempre se muestran.
-- **Estilo moderno**: Interfaz con soporte para efectos Mica de Windows 11
-- **Arquitectura extensible**: Código modular con EventBus para comunicación entre componentes
-- **Ejecutable portable**: Genera un .exe único con PyInstaller
+- **Estilo moderno**: Interfaz con soporte para efectos Mica de Windows 11 y efectos hover interactivos en configuraciones
+- **Datos persistentes**: Configuración, logs y wallpapers generados se guardan en `%APPDATA%` para persistencia entre actualizaciones
+- **Gestión de Versiones**: Sistema centralizado de versiones integrado en UI, PyInstaller e Inno Setup
+- **Ejecutable portable**: Genera un instalador profesional y ejecutable portable con PyInstaller e Inno Setup
 
 ## Requisitos
 
@@ -141,11 +142,15 @@ wallpaper_by_monitor/
 │   ├── images/              # Recursos gráficos
 │   └── utils/               # Utilidades
 ├── tests/                   # Pruebas unitarias
-├── wallpapers/              # Wallpapers generados
-├── config.json              # Configuración de usuario
+├── VERSION                  # Archivo de versión principal
 ├── wallpaper_by_monitor.spec # Configuración PyInstaller
+├── build_exe.bat            # Script de construcción automatizado
+├── installer.iss            # Script de Inno Setup
 └── README.md
 ```
+
+> [!NOTE]
+> En entornos de producción (EXE), los archivos modificables (`config.json`, logs, wallpapers) se gestionan automáticamente en `%APPDATA%\WallpaperByMonitor` para evitar pérdida de datos al actualizar.
 
 ## Contribución
 
