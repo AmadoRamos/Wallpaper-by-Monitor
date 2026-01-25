@@ -58,23 +58,12 @@ class AsyncImageLoader:
         size: tuple[int, int],
         callback: Callable[[Optional[Image.Image], str], None]
     ) -> None:
-        """
-        Asynchronously loads an image from the specified path, resizes it to the given size, 
-        and invokes the provided callback with the loaded image and image path.
-        Args:
-            image_path (str): The file path to the image to be loaded.
-            size (tuple[int, int]): The desired size (width, height) to resize the image to.
-            callback (Callable[[Optional[Image.Image], str], None]): 
-                A callback function that takes the loaded PIL Image (or None if loading fails) 
-                and the image path as arguments.
-        Returns:
-            None
-        Notes:
-            - The image loading and resizing is performed in a separate thread to avoid blocking the event loop.
-            - If an exception occurs during loading, the callback is invoked with None as the image.
-        """
-        loop = asyncio.get_event_loop()
+        task = asyncio.current_task()
+        if task:
+            self._pending_tasks.add(task)
+        
         try:
+            loop = asyncio.get_running_loop()
             image = await loop.run_in_executor(
                 None,
                 self._blocking_load,
@@ -82,9 +71,15 @@ class AsyncImageLoader:
                 size
             )
             callback(image, image_path)
+        except asyncio.CancelledError:
+            logger.debug(f"Carga de imagen cancelada: {image_path}")
+            raise
         except Exception as e:
             logger.error(f"Error cargando imagen {image_path}: {e}")
             callback(None, image_path)
+        finally:
+            if task:
+                self._pending_tasks.discard(task)
 
     def _blocking_load(
         self,
@@ -101,10 +96,10 @@ class AsyncImageLoader:
             Optional[Image.Image]: The loaded and resized Image object if successful, otherwise None.
         """
         try:
-            image = Image.open(image_path)
-            image.thumbnail(size)
-            image.load()
-            return image
+            with Image.open(image_path) as image:
+                image.thumbnail(size)
+                image.load()
+                return image.copy()
         except FileNotFoundError:
             logger.warning(f"Imagen no encontrada: {image_path}")
             return None
@@ -160,11 +155,10 @@ class AsyncImageLoader:
     def cancel_pending(self) -> None:
         """
         Cancels all pending asynchronous tasks and clears the pending tasks list.
-        This method iterates through the collection of pending tasks, cancels each one,
-        and then removes all references to them from the internal list to free resources.
         """
-        for task in self._pending_tasks:
-            task.cancel()
+        for task in list(self._pending_tasks):
+            if not task.done():
+                task.cancel()
         self._pending_tasks.clear()
 
     def get_image_count(self, folder_path: str) -> int:

@@ -65,31 +65,37 @@ def create_combined_wallpaper(
     max_height = max(info['height'] for info in monitor_info)
 
     combined_wallpaper = Image.new("RGB", (total_width, max_height), (0, 0, 0))
+    try:
+        sorted_monitors = sorted(enumerate(monitor_info), key=lambda x: x[1]['left'])
 
-    sorted_monitors = sorted(enumerate(monitor_info), key=lambda x: x[1]['left'])
+        if mode == 2:
+            sorted_monitors = list(reversed(sorted_monitors))
+            logger.info("Modo 2: Orden de monitores invertido")
 
-    if mode == 2:
-        sorted_monitors = list(reversed(sorted_monitors))
-        logger.info("Modo 2: Orden de monitores invertido")
+        current_x = 0
+        for monitor_index, info in sorted_monitors:
+            image_path = images_by_monitor.get(monitor_index)
+            if not image_path:
+                continue
 
-    current_x = 0
-    for monitor_index, info in sorted_monitors:
-        image_path = images_by_monitor.get(monitor_index)
-        if not image_path:
-            continue
+            with Image.open(image_path) as img:
+                img_resized = ImageOps.fit(
+                    img,
+                    (info['width'], info['height']),
+                    Image.Resampling.LANCZOS
+                )
+                combined_wallpaper.paste(img_resized, (current_x, max_height - info['height']))
+                # Explicitly close resized image if it's not the same as 'img'
+                if img_resized is not img:
+                    img_resized.close()
+            
+            current_x += info['width']
 
-        img = Image.open(image_path)
-        img = ImageOps.fit(
-            img,
-            (info['width'], info['height']),
-            Image.Resampling.LANCZOS
-        )
-        combined_wallpaper.paste(img, (current_x, max_height - info['height']))
-        current_x += info['width']
-
-    output_path = Path(output_folder) if output_folder else DEFAULT_OUTPUT_FOLDER
-    output_path.mkdir(parents=True, exist_ok=True)
-    combined_wallpaper.save(output_path / "combined_wallpaper.bmp", "BMP")
+        output_path = Path(output_folder) if output_folder else DEFAULT_OUTPUT_FOLDER
+        output_path.mkdir(parents=True, exist_ok=True)
+        combined_wallpaper.save(output_path / "combined_wallpaper.bmp", "BMP")
+    finally:
+        combined_wallpaper.close()
 
 
 def set_wallpaper(image_path: str | Path) -> None:

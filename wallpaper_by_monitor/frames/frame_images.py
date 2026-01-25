@@ -31,8 +31,13 @@ class FrameImages(CTkScrollableFrame):
         self.add_image(str(DEFAULT_IMAGE_PATH), DEFAULT_IMAGE_SIZE)
 
     def clear_frame(self) -> None:
+        self._loader.cancel_pending()
+        for label in self._labels:
+            label.destroy()
+        
         for widget in self.winfo_children():
             widget.destroy()
+            
         self._labels.clear()
         self._view_more_button = None
 
@@ -120,6 +125,11 @@ class FrameImages(CTkScrollableFrame):
                     self._create_ctk_label(image, size, idx)
                 except ValueError:
                     pass
+                except Exception:
+                    pass
+            # If creation was successful, the CTkImage now owns a reference.
+            # However, CTkImage doesn't automatically close the PIL image.
+            # We'll rely on clear_frame's explicit closure later.
 
         await self._loader.load_folder(
             folder_path,

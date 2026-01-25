@@ -78,15 +78,21 @@ class ThumbnailPreview(CTkFrame):
 
     def set_folder(self, folder_path: str) -> None:
         self._current_folder = folder_path
+        
+        # Keep old references alive until we finish setting new ones
+        # This prevents TclError if Tkinter tries to paint while we are in transition
+        _old_refs = list(self._loaded_images)
+        
         self.clear()
+        self.update_idletasks() # Force labels to process 'None' image
 
         if not folder_path or not os.path.isdir(folder_path):
             return
 
-        image_files = [
+        image_files = sorted([
             f for f in os.listdir(folder_path)
             if os.path.splitext(f)[1].lower() in IMAGE_EXTENSIONS
-        ]
+        ])
 
         if not image_files:
             for label in self._labels:
@@ -109,13 +115,17 @@ class ThumbnailPreview(CTkFrame):
                     size=img.size
                 )
                 self._loaded_images.append((ctk_img, img))
-                self._labels[i].configure(image=ctk_img, text="")
-                self._labels[i].image = ctk_img
+                label = self._labels[i]
+                label.configure(image=ctk_img, text="")
+                label.image = ctk_img # Explicit reference to prevent deletion
             else:
                 self._labels[i].configure(text="Error", image=None)
 
         for label in self._labels[len(selected_files):]:
             label.configure(text="", image=None)
+        
+        self.update_idletasks()
+        # _old_refs will be cleaned up here as it goes out of scope safely
 
     def clear(self) -> None:
         for label in self._labels:
